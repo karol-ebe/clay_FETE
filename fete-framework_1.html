@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FETE Framework</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --find:    #534AB7; --find-bg:   #EEEDFE; --find-mid:  #AFA9EC; --find-dark: #3C3489;
+    --enrich:  #0F6E56; --enrich-bg: #E1F5EE; --enrich-mid:#5DCAA5; --enrich-dark:#085041;
+    --trans:   #854F0B; --trans-bg:  #FAEEDA; --trans-mid: #EF9F27; --trans-dark: #633806;
+    --export:  #993C1D; --export-bg: #FAECE7; --export-mid:#F0997B; --export-dark:#712B13;
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text: #1a1a18;
+    --text-2: #5a5a56;
+    --text-3: #9a9a94;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px 60px;
+  }
+
+  .page { max-width: 900px; margin: 0 auto; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 48px; }
+  .header-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .header-sub {
+    font-size: 15px;
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .header-sub span { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
+
+  /* Phase rail */
+  .phase-rail {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr;
+    gap: 0;
+    margin-bottom: 20px;
+    align-items: start;
+  }
+  .arrow-col {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 22px;
+    color: var(--text-3);
+    font-size: 20px;
+    font-weight: 300;
+  }
+  .phase-col { display: flex; flex-direction: column; gap: 6px; }
+
+  .phase-header {
+    padding: 14px 16px 13px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: border-color .15s, box-shadow .15s;
+    user-select: none;
+  }
+  .phase-header:hover { box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+  .phase-header.selected { border-color: currentColor; }
+  .phase-header .ph-name { font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+  .phase-header .ph-sub  { font-size: 11px; opacity: .7; }
+
+  .ph-find      { background: var(--find-bg);   color: var(--find-dark); }
+  .ph-enrich    { background: var(--enrich-bg); color: var(--enrich-dark); }
+  .ph-transform { background: var(--trans-bg);  color: var(--trans-dark); }
+  .ph-export    { background: var(--export-bg); color: var(--export-dark); }
+
+  /* Method cards */
+  .method-card {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .method-card:hover { background: var(--bg); border-color: var(--border-strong); }
+  .method-card.active { border-width: 1.5px; }
+  .mc-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .mc-sub   { font-size: 11px; color: var(--text-2); }
+
+  .mc-find.active      { background: var(--find-bg);   border-color: var(--find); }
+  .mc-enrich.active    { background: var(--enrich-bg); border-color: var(--enrich); }
+  .mc-transform.active { background: var(--trans-bg);  border-color: var(--trans); }
+  .mc-export.active    { background: var(--export-bg); border-color: var(--export); }
+
+  /* Detail panel */
+  .detail-panel {
+    background: var(--surface);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    min-height: 190px;
+    transition: border-color .2s;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge-find      { background: var(--find-bg);   color: var(--find); }
+  .badge-enrich    { background: var(--enrich-bg); color: var(--enrich); }
+  .badge-transform { background: var(--trans-bg);  color: var(--trans); }
+  .badge-export    { background: var(--export-bg); color: var(--export); }
+  .badge-free      { background: #EAF3DE; color: #3B6D11; }
+  .badge-credits   { background: var(--trans-bg);  color: var(--trans); }
+
+  .detail-title {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .detail-body {
+    font-size: 13.5px;
+    line-height: 1.72;
+    color: var(--text-2);
+  }
+
+  .example-block {
+    margin-top: 14px;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .example-block b { color: var(--text); font-weight: 500; }
+  .example-block code {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    background: rgba(0,0,0,.05);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--find-dark);
+  }
+
+  /* Actions */
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border-strong);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .action-btn:hover { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+
+  /* Footer */
+  .footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: .03em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim { animation: fadeUp .2s ease both; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">Clay · Operating Model</div>
+    <h1>FETE framework</h1>
+    <div class="header-sub">
+      Find <span></span> Enrich <span></span> Transform <span></span> Export
+    </div>
+  </div>
+
+  <div class="phase-rail">
+
+    <!-- FIND -->
+    <div class="phase-col">
+      <div class="phase-header ph-find selected" id="hdr-find" onclick="selectPhase('find')">
+        <div class="ph-name">Find</div>
+        <div class="ph-sub">Data sourcing</div>
+      </div>
+      <div class="method-card mc-find active" id="mc-find-0" onclick="selectMethod('find',0)">
+        <div class="mc-title">Native prospecting</div>
+        <div class="mc-sub">Firmographic filters</div>
+      </div>
+      <div class="method-card mc-find" id="mc-find-1" onclick="selectMethod('find',1)">
+        <div class="mc-title">Alt. discovery</div>
+        <div class="mc-sub">Maps, jobs, lookalikes</div>
+      </div>
+      <div class="method-card mc-find" id="mc-find-2" onclick="selectMethod('find',2)">
+        <div class="mc-title">Importing</div>
+        <div class="mc-sub">CSV, HubSpot, Salesforce</div>
+      </div>
+    </div>
+
+    <div class="arrow-col">›</div>
+
+    <!-- ENRICH -->
+    <div class="phase-col">
+      <div class="phase-header ph-enrich" id="hdr-enrich" onclick="selectPhase('enrich')">
+        <div class="ph-name">Enrich</div>
+        <div class="ph-sub">Adding depth</div>
+      </div>
+      <div class="method-card mc-enrich" id="mc-enrich-0" onclick="selectMethod('enrich',0)">
+        <div class="mc-title">Waterfalls</div>
+        <div class="mc-sub">Multi-provider sequencing</div>
+      </div>
+      <div class="method-card mc-enrich" id="mc-enrich-1" onclick="selectMethod('enrich',1)">
+        <div class="mc-title">Claygent</div>
+        <div class="mc-sub">AI web scraping</div>
+      </div>
+      <div class="method-card mc-enrich" id="mc-enrich-2" onclick="selectMethod('enrich',2)">
+        <div class="mc-title">Jigsaw framework</div>
+        <div class="mc-sub">Domain → missing data</div>
+      </div>
+    </div>
+
+    <div class="arrow-col">›</div>
+
+    <!-- TRANSFORM -->
+    <div class="phase-col">
+      <div class="phase-header ph-transform" id="hdr-transform" onclick="selectPhase('transform')">
+        <div class="ph-name">Transform</div>
+        <div class="ph-sub">Shaping data</div>
+      </div>
+      <div class="method-card mc-transform" id="mc-transform-0" onclick="selectMethod('transform',0)">
+        <div class="mc-title">Data cleaning</div>
+        <div class="mc-sub">Normalize, strip jargon</div>
+      </div>
+      <div class="method-card mc-transform" id="mc-transform-1" onclick="selectMethod('transform',1)">
+        <div class="mc-title">AI formulas</div>
+        <div class="mc-sub">Logic + conditional rules</div>
+      </div>
+      <div class="method-card mc-transform" id="mc-transform-2" onclick="selectMethod('transform',2)">
+        <div class="mc-title">AI snippets</div>
+        <div class="mc-sub">Targeted copywriting</div>
+      </div>
+      <div class="method-card mc-transform" id="mc-transform-3" onclick="selectMethod('transform',3)">
+        <div class="mc-title">Exclusions</div>
+        <div class="mc-sub">Filter out opted-out contacts</div>
+      </div>
+    </div>
+
+    <div class="arrow-col">›</div>
+
+    <!-- EXPORT -->
+    <div class="phase-col">
+      <div class="phase-header ph-export" id="hdr-export" onclick="selectPhase('export')">
+        <div class="ph-name">Export</div>
+        <div class="ph-sub">Send it out</div>
+      </div>
+      <div class="method-card mc-export" id="mc-export-0" onclick="selectMethod('export',0)">
+        <div class="mc-title">CRM integrations</div>
+        <div class="mc-sub">HubSpot, Salesforce</div>
+      </div>
+      <div class="method-card mc-export" id="mc-export-1" onclick="selectMethod('export',1)">
+        <div class="mc-title">CSV export</div>
+        <div class="mc-sub">Custom views, download</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="detail-panel" id="detail-panel">
+    <div id="detail-inner"></div>
+  </div>
+
+  <div class="actions" id="actions"></div>
+
+  <div class="footer">Click any phase or method above to explore · FETE Framework by Clay</div>
+
+</div>
+
+<script>
+const data = {
+  find: {
+    badge: 'badge-find', label: 'Find',
+    methods: [
+      {
+        title: 'Native prospecting',
+        cost: null,
+        body: 'Search for companies directly inside Clay using firmographic filters — industry, headcount, geography, tech stack — then connect a People table to find specific contacts by title and seniority.',
+        example: '<b>Scenario:</b> Find VP-level and above at B2B SaaS companies, 50–500 employees, based in the US. Chain a People table to pull only those with "VP" or "Director" in their title.'
+      },
+      {
+        title: 'Alt. discovery',
+        cost: null,
+        body: 'Go beyond standard databases. Use Google Maps to find local businesses within a radius, "Find Jobs" to target companies actively hiring for specific roles, or "Lookalikes" to find companies similar to your best existing customers.',
+        example: '<b>Scenario:</b> You sell to dental offices. Search Google Maps for "dental office" within 30 miles of Chicago — Clay returns a list of real local businesses, no database required.'
+      },
+      {
+        title: 'Importing',
+        cost: null,
+        body: 'Skip the search entirely when you already have a list. Upload a CSV, pull directly from HubSpot or Salesforce, or paste a list of LinkedIn URLs. Clay treats this as the starting point for enrichment.',
+        example: '<b>Scenario:</b> Your sales team has a list of 400 target accounts from a trade show. Import the CSV and immediately pipe it into an enrichment waterfall to fill in missing emails and titles.'
+      }
+    ]
+  },
+  enrich: {
+    badge: 'badge-enrich', label: 'Enrich',
+    methods: [
+      {
+        title: 'Waterfalls',
+        cost: 'Credits on hits only',
+        costClass: 'badge-credits',
+        body: 'Sequentially query multiple data providers for the same field. Clay tries Provider A first, then B, then C — only charging credits when a valid result is actually found and verified. Cheapest sources run first.',
+        example: '<b>Scenario:</b> Finding work emails. Clay tries Hunter → Apollo → Dropcontact in order. If Hunter returns a verified email, it stops. You\'re only charged when something is actually found.'
+      },
+      {
+        title: 'Claygent',
+        cost: 'Credits per run',
+        costClass: 'badge-credits',
+        body: 'An AI agent that autonomously browses the web to find data no structured database carries — blog mentions, customer reviews, 10-K reports, niche directories. You describe what you want in plain English.',
+        example: '<b>Scenario:</b> You want to know if a prospect\'s company was featured in any press in the last 6 months. Claygent searches their name across the web and returns a summary with sources.'
+      },
+      {
+        title: 'Jigsaw framework',
+        cost: 'Varies by provider',
+        costClass: 'badge-credits',
+        body: 'Start with one data point (a domain, a LinkedIn URL, a company name) and use it as the key to unlock everything else. Each enrichment step adds a new piece — the jigsaw builds itself.',
+        example: '<b>Scenario:</b> You have a domain. Clay uses it to find the company → then the LinkedIn page → then the founding year, headcount, tech stack, and funding stage — all chained automatically.'
+      }
+    ]
+  },
+  transform: {
+    badge: 'badge-transform', label: 'Transform',
+    methods: [
+      {
+        title: 'Data cleaning',
+        cost: 'Zero credits',
+        costClass: 'badge-free',
+        body: 'Built-in zero-credit functions that normalize raw data before it hits your CRM or email tool. Strip legal suffixes, fix casing, format phone numbers, remove duplicates, standardize country codes.',
+        example: '<b>Before:</b> "Acme Corp, LLC" → <b>After:</b> "Acme Corp"<br><b>Before:</b> "JOHN SMITH" → <b>After:</b> "John Smith"<br>These run across thousands of rows instantly, free.'
+      },
+      {
+        title: 'AI formulas',
+        cost: 'Zero credits',
+        costClass: 'badge-free',
+        body: 'Describe what you want in plain English — Clay\'s AI writes JavaScript that runs row-by-row at zero credit cost. Use for conditional logic, extracting nested fields, scoring, formatting, and controlling when enrichments fire.',
+        example: '<b>Prompt:</b> "Only run personal email search if work email is blank."<br><b>Generated:</b> <code>if (!row["work_email"]) return true; return false;</code><br>This alone saves thousands of credits on large lists.'
+      },
+      {
+        title: 'AI snippets',
+        cost: 'Credits per AI call',
+        costClass: 'badge-credits',
+        body: 'Instead of generating a full cold email with AI (generic, expensive), use AI to generate one targeted sentence — a subject line or opening hook — based on something specific about the prospect: a recent award, a job change, a blog post.',
+        example: '<b>Prompt:</b> "Write one sentence referencing {{prospect_name}}\'s recent promotion to {{new_title}} at {{company}}."<br><b>Result:</b> Personalized at scale without the AI-slop problem.'
+      },
+      {
+        title: 'Exclusions',
+        cost: 'Zero credits',
+        costClass: 'badge-free',
+        body: 'Filter out companies or people who have opted out of outreach, are existing customers, competitors, or are otherwise off-limits — before anything reaches your CRM or sequencer. Exclusion logic runs as a zero-credit AI formula, checking each row against a suppression list or a set of conditions.',
+        example: '<b>Scenario:</b> A contact replied "unsubscribe" last quarter. An exclusion formula checks the <code>opt_out</code> column — if true, the row is flagged and skipped before it reaches your email sequence.<br><br><b>Other common exclusions:</b><br>· Domain matches your existing customer list → skip<br>· Job title contains "student" or "intern" → skip<br>· Company headcount under 10 → skip<br>· Country not in target region → skip'
+      }
+    ]
+  },
+  export: {
+    badge: 'badge-export', label: 'Export',
+    methods: [
+      {
+        title: 'CRM & sequencer integrations',
+        cost: null,
+        body: 'Push finalized rows directly into HubSpot, Salesforce, Outreach, Salesloft, Apollo, and others via native integrations. Map Clay columns to CRM fields and sync on a schedule or trigger.',
+        example: '<b>Scenario:</b> A row passes your ICP filter and scores above 30. A Clay formula triggers the HubSpot integration and creates a contact record — enriched, scored, and ready for a sequence — automatically.'
+      },
+      {
+        title: 'CSV export',
+        cost: null,
+        body: 'For tools without a native Clay integration, hide all the intermediate processing columns, keep only the final deliverable fields, and export a clean CSV. Customizable column order and naming.',
+        example: '<b>Scenario:</b> Your sequencing tool doesn\'t have a Clay integration. Hide the 12 enrichment columns, keep first name / last name / email / company / snippet, and export a clean 5-column CSV.'
+      }
+    ]
+  }
+};
+
+let activePhase = 'find';
+let activeMethod = 0;
+
+function clearAll() {
+  ['find','enrich','transform','export'].forEach(p => {
+    document.getElementById('hdr-'+p).classList.remove('selected');
+    data[p].methods.forEach((_,i) => {
+      const el = document.getElementById('mc-'+p+'-'+i);
+      if (el) el.classList.remove('active');
+    });
+  });
+}
+
+function selectPhase(p) {
+  clearAll();
+  activePhase = p;
+  activeMethod = 0;
+  document.getElementById('hdr-'+p).classList.add('selected');
+  const el = document.getElementById('mc-'+p+'-0');
+  if (el) el.classList.add('active');
+  render();
+}
+
+function selectMethod(p, i) {
+  clearAll();
+  activePhase = p;
+  activeMethod = i;
+  document.getElementById('hdr-'+p).classList.add('selected');
+  document.getElementById('mc-'+p+'-'+i).classList.add('active');
+  render();
+}
+
+function render() {
+  const phase = data[activePhase];
+  const m = phase.methods[activeMethod];
+
+  const costHtml = m.cost
+    ? `<span class="badge ${m.costClass || 'badge-free'}">${m.cost}</span>`
+    : '';
+
+  document.getElementById('detail-inner').innerHTML = `
+    <div class="detail-header anim">
+      <span class="badge ${phase.badge}">${phase.label}</span>
+      <span class="detail-title">${m.title}</span>
+      ${costHtml}
+    </div>
+    <div class="detail-body anim">${m.body}
+      <div class="example-block">${m.example}</div>
+    </div>
+  `;
+
+  document.getElementById('actions').innerHTML = '';
+}
+
+render();
+</script>
+</body>
+</html>
